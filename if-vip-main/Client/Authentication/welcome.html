@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IF-VIP — Welcome</title>
+    <link rel="stylesheet" href="../Assets/theme.css">
+    <style>
+        .welcome-actions { margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <div class="auth-shell">
+        <div class="auth-card" style="text-align:center;">
+            <img src="../Assets/logo.png" alt="IF-VIP" class="if-logo" style="width:220px;">
+            <p class="tagline">Welcome to IF-VIP — CrossFire Aim Optimization Platform</p>
+
+            <div class="welcome-actions">
+                <button class="btn-primary" id="loginBtn">LOGIN</button>
+                <button class="btn-secondary" id="signupBtn">SIGN UP</button>
+            </div>
+
+            <div class="status-msg info" id="statusMsg">Checking your session...</div>
+        </div>
+    </div>
+
+    <script src="session.js"></script>
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            ipcRenderer.send('navigate', 'login');
+        });
+        document.getElementById('signupBtn').addEventListener('click', () => {
+            ipcRenderer.send('navigate', 'signup');
+        });
+
+        // لو فيه جلسة محفوظة، بنتحقق منها أونلاين ونوجه المستخدم تلقائي بدل ما يضغط تاني
+        (async () => {
+            const statusMsg = document.getElementById('statusMsg');
+            try {
+                const result = await Session.resolveEntryScreen();
+                if (result.screen === 'welcome') {
+                    statusMsg.textContent = '';
+                    return;
+                }
+                statusMsg.textContent = 'Restoring your session...';
+                ipcRenderer.send('navigate', result.screen, result);
+            } catch (err) {
+                statusMsg.textContent = '';
+            }
+        })();
+    </script>
+</body>
+</html>
